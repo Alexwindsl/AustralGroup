@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Austral Group S.A.A. — Panel Financiero</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+ --bg:#eef4f7;--card:#fff;--border:#d5e0e7;--ink:#0e2734;--muted:#5a6c78;--dim:#8a99a3;
+ --aqua:#0080a8;--aqua-d:#004a63;--teal:#00b3b3;--sand:#c8a25a;
+ --soft:rgba(0,128,168,.10);--glow:rgba(0,128,168,.28);
+ --pos:#1f7a4d;--neg:#c0402c;--warn:#c98a16;--grid:rgba(14,39,52,.05);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Helvetica Neue",sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;font-size:14px;line-height:1.5}
+.container{max-width:1320px;margin:0 auto;padding:0 26px}
+/* header */
+header{background:linear-gradient(180deg,var(--aqua-d),#00344a);color:#fff;position:sticky;top:0;z-index:50;box-shadow:0 2px 14px rgba(0,58,79,.28)}
+.head{display:flex;align-items:center;gap:16px;padding:12px 0;flex-wrap:wrap}
+.brand-logo{background:#fff;border-radius:12px;padding:6px 12px;display:grid;place-items:center;flex:none;box-shadow:0 3px 10px rgba(0,0,0,.15)}
+.brand-logo img{height:34px;display:block}
+.brand h1{font-size:15.5px;font-weight:700;letter-spacing:-.01em;color:#fff}
+.brand p{font-size:11.5px;color:#a9d3e0;font-weight:500}
+.spacer{flex:1}
+.control-label{font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:#a9d3e0;margin-bottom:5px}
+.selector{display:flex;gap:6px}
+.sel-btn{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.16);color:#cde8f0;padding:7px 15px;border-radius:999px;font-size:12.5px;font-weight:600;cursor:pointer;transition:.16s;font-family:inherit}
+.sel-btn:hover{color:#fff;background:rgba(255,255,255,.16)}
+.sel-btn.active{background:#fff;color:var(--aqua-d);box-shadow:0 2px 8px rgba(0,0,0,.25);border-color:transparent}
+/* tabs: laterales cambiados a barra top pero con estilo "underline" */
+.tabs-wrap{background:var(--card);border-bottom:1px solid var(--border);position:sticky;top:67px;z-index:49}
+.tabs{display:flex;gap:0;overflow-x:auto}
+.tab{background:none;border:none;color:var(--muted);padding:14px 22px;font-size:13.5px;font-weight:600;cursor:pointer;white-space:nowrap;font-family:inherit;position:relative;transition:.16s}
+.tab:hover{color:var(--aqua)}
+.tab.active{color:var(--aqua-d)}
+.tab.active::after{content:"";position:absolute;left:14px;right:14px;bottom:0;height:3px;background:var(--aqua);border-radius:3px 3px 0 0}
+.page{display:none;padding:26px 0 60px}
+.page.active{display:block}
+.page-head{margin-bottom:20px}
+.eyebrow{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--aqua)}
+.page-head h2{font-size:25px;font-weight:700;letter-spacing:-.015em;margin-top:6px;color:var(--aqua-d)}
+.page-head p.lead{color:var(--muted);font-size:14px;margin-top:8px;max-width:820px}
+/* KPI grande con anillo */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:22px}
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;position:relative;overflow:hidden;box-shadow:0 2px 8px rgba(0,58,79,.05)}
+.kpi::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--aqua),var(--teal))}
+.kpi.neg::before{background:linear-gradient(90deg,var(--neg),#e07a5f)}
+.kpi .k-lab{font-size:11.5px;font-weight:600;color:var(--muted)}
+.kpi .k-val{font-size:24px;font-weight:800;letter-spacing:-.02em;margin-top:5px;color:var(--aqua-d);font-variant-numeric:tabular-nums}
+.kpi .k-sub{font-size:11px;color:var(--dim);margin-top:3px}
+.kpi .k-delta{display:inline-block;font-size:11.5px;font-weight:700;margin-top:8px;padding:2px 8px;border-radius:20px}
+.up{color:var(--pos);background:rgba(31,122,77,.12)}.down{color:var(--neg);background:rgba(192,64,44,.12)}
+/* charts */
+.chart-grid{display:grid;gap:16px}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.chart-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;overflow:hidden;box-shadow:0 2px 8px rgba(0,58,79,.05);position:relative}
+.chart-card.wide{grid-column:1/-1}
+.chart-title{font-size:14px;font-weight:700;color:var(--aqua-d)}
+.chart-subtitle{font-size:11.5px;color:var(--muted);margin-top:2px;margin-bottom:14px}
+.chart-body{position:relative;height:310px}.chart-body.sm{height:220px}.chart-body.tall{height:400px}
+.chart-comment{font-size:11.8px;color:var(--muted);line-height:1.5;margin-top:12px;padding-top:11px;border-top:1px solid var(--border)}
+@media(max-width:820px){.g2{grid-template-columns:1fr}}
+/* HISTORIA: rejilla de tarjetas con icono grande (SIN línea de tiempo) */
+.hist-lead{background:linear-gradient(120deg,#fff,#e6f2f5);border:1px solid var(--border);border-left:5px solid var(--aqua);border-radius:16px;padding:24px 26px;font-size:15px;color:#1a3644;line-height:1.65;margin-bottom:22px;box-shadow:0 3px 12px rgba(0,58,79,.06)}
+.hist-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.hbox{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:22px;transition:transform .2s,box-shadow .2s,border-color .2s;position:relative;overflow:hidden}
+.hbox:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(0,58,79,.15);border-color:var(--aqua)}
+.hbox::after{content:"";position:absolute;top:-30px;right:-30px;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,var(--soft),transparent 70%);pointer-events:none}
+.hbox-ico{font-size:38px;line-height:1;margin-bottom:14px;filter:drop-shadow(0 3px 8px rgba(0,128,168,.28))}
+.hbox h4{font-size:14px;font-weight:800;color:var(--aqua-d);margin-bottom:8px}
+.hbox p{font-size:13.2px;color:#33475a;line-height:1.6}
+/* ACORDEÓN (diagnóstico + conclusiones) */
+.acc{background:var(--card);border:1px solid var(--border);border-radius:14px;margin-bottom:12px;overflow:hidden;transition:box-shadow .18s}
+.acc.open{box-shadow:0 12px 26px rgba(0,58,79,.13)}
+.acc-head{padding:16px 20px;display:flex;align-items:center;gap:14px;cursor:pointer;background:linear-gradient(90deg,var(--soft),transparent);transition:background .2s}
+.acc-head:hover{background:linear-gradient(90deg,rgba(0,128,168,.16),transparent)}
+.acc-ico{flex:none;width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,var(--aqua),var(--aqua-d));color:#fff;display:grid;place-items:center;font-size:22px;box-shadow:0 4px 12px var(--glow)}
+.acc-title{flex:1;font-size:14.5px;font-weight:700;color:var(--aqua-d)}
+.acc-toggle{flex:none;width:32px;height:32px;border-radius:50%;background:var(--bg);color:var(--aqua);display:grid;place-items:center;font-size:20px;font-weight:700;transition:transform .3s}
+.acc.open .acc-toggle{transform:rotate(45deg);background:var(--aqua);color:#fff}
+.acc-body{max-height:0;overflow:hidden;transition:max-height .4s ease}
+.acc.open .acc-body{max-height:800px}
+.acc-body-inner{padding:0 20px 20px 78px;font-size:13.5px;color:#33475a;line-height:1.65}
+/* propuestas */
+.prop-list{display:grid;gap:12px}
+.prop{display:flex;gap:14px;align-items:flex-start;background:var(--card);border:1px solid var(--border);border-left:4px solid var(--aqua);border-radius:12px;padding:16px 18px;transition:.18s;position:relative}
+.prop:hover{transform:translateX(4px);box-shadow:0 8px 20px rgba(0,58,79,.13)}
+.prop-num{flex:none;width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--aqua),var(--aqua-d));color:#fff;font-weight:800;display:grid;place-items:center;font-size:15px;box-shadow:0 3px 10px var(--glow)}
+.prop-ico{position:absolute;top:14px;right:16px;font-size:22px;opacity:.5}
+.prop h4{font-size:13.8px;font-weight:800;color:var(--aqua-d);margin-bottom:4px}
+.prop p{font-size:12.8px;color:#33475a;line-height:1.55}
+/* DuPont bridge */
+.dupont-bridge{display:flex;align-items:stretch;gap:12px;flex-wrap:wrap;justify-content:center;margin:8px 0 6px}
+.dp-factor{flex:1;min-width:150px;background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:16px;text-align:center}
+.dp-factor .lab{font-size:11.5px;font-weight:600;color:var(--muted)}
+.dp-factor .val{font-size:30px;font-weight:800;color:var(--aqua-d);margin-top:4px;font-variant-numeric:tabular-nums}
+.dp-factor .sub{font-size:10.5px;color:var(--dim);margin-top:3px}
+.dp-op{display:grid;place-items:center;font-size:26px;font-weight:800;color:var(--aqua)}
+.dp-factor.res{background:linear-gradient(135deg,var(--aqua),var(--aqua-d));border-color:transparent}
+.dp-factor.res .lab,.dp-factor.res .sub{color:#cde8f0}.dp-factor.res .val{color:#fff}
+/* simulador */
+.sim{background:linear-gradient(120deg,#fff,#e6f2f5);border:1px solid var(--border);border-radius:16px;padding:24px;box-shadow:0 3px 12px rgba(0,58,79,.06)}
+.sim-row{display:grid;grid-template-columns:1.4fr 1fr;gap:24px;align-items:center}
+@media(max-width:820px){.sim-row{grid-template-columns:1fr}}
+.sim label{font-size:12.5px;font-weight:700;color:var(--muted)}
+.sim input[type=range]{width:100%;accent-color:var(--aqua);margin-top:10px}
+.sim .bigroe{font-size:56px;font-weight:800;color:var(--aqua-d);letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1}
+.sim .formula{font-size:13px;color:var(--muted);margin-top:10px}
+.sim .formula b{color:var(--aqua-d)}
+/* tables */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12.7px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--border);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+thead th{font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:700}
+th.hl,td.hl{background:var(--soft)}
+tr.tot td{font-weight:700;background:rgba(0,128,168,.08);color:var(--aqua-d)}
+tr.sub td{font-weight:600}
+td.pos{color:var(--pos)}td.neg{color:var(--neg)}
+.insight{background:var(--card);border:1px solid var(--border);border-left:3px solid var(--aqua);border-radius:12px;padding:16px 18px;margin-bottom:14px}
+.insight h4{font-size:12.5px;font-weight:700;color:var(--aqua-d);margin-bottom:6px;text-transform:uppercase;letter-spacing:.03em}
+.insight p{font-size:13.3px;color:#33475a;line-height:1.62}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:820px){.two{grid-template-columns:1fr}}
+footer{border-top:1px solid var(--border);padding:20px 0;color:var(--dim);font-size:11.5px;text-align:center}
+/* INTRO: olas del mar */
+#intro{position:fixed;inset:0;z-index:200;display:grid;place-items:center;overflow:hidden;background:linear-gradient(180deg,#00344a 0%,#004a63 50%,#0080a8 100%);transition:opacity .55s ease,transform .8s cubic-bezier(.76,0,.24,1)}
+#intro.go{opacity:0;transform:scale(1.06)}
+.waves{position:absolute;inset:0;overflow:hidden}
+.wave{position:absolute;left:-50%;right:-50%;height:180px;bottom:0;opacity:.3}
+.wave svg{display:block;width:100%;height:100%}
+.wave.w1{animation:waveA 6s ease-in-out infinite;bottom:0;opacity:.35}
+.wave.w2{animation:waveA 8s ease-in-out infinite reverse;bottom:20px;opacity:.22}
+.wave.w3{animation:waveA 10s ease-in-out infinite;bottom:40px;opacity:.14}
+@keyframes waveA{0%,100%{transform:translateX(0)}50%{transform:translateX(4%)}}
+.bubble{position:absolute;background:rgba(255,255,255,.16);border-radius:50%;animation:rise linear infinite}
+@keyframes rise{0%{transform:translateY(20vh) scale(.8);opacity:0}20%{opacity:.6}80%{opacity:.4}100%{transform:translateY(-110vh) scale(1.2);opacity:0}}
+.intro-card{position:relative;text-align:center;padding:30px;z-index:2}
+.intro-logo{background:#fff;border-radius:20px;padding:22px 30px;display:inline-block;box-shadow:0 22px 60px rgba(0,0,0,.45);animation:logoWave 1s cubic-bezier(.2,.9,.3,1.2) both}
+.intro-logo img{height:88px;display:block}
+.intro-title{color:#fff;font-size:22px;font-weight:800;margin-top:24px;letter-spacing:.2em;opacity:0;animation:fadeUp .7s ease .5s both}
+.intro-sub{color:#a9d3e0;font-size:13.5px;margin-top:8px;opacity:0;animation:fadeUp .6s ease .68s both}
+.enter-btn{margin-top:26px;background:#fff;color:var(--aqua-d);border:none;border-radius:999px;padding:14px 32px;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit;box-shadow:0 12px 30px rgba(0,0,0,.35);opacity:0;animation:fadeUp .6s ease 1s both;transition:transform .16s}
+.enter-btn:hover{transform:translateY(-2px) scale(1.02)}
+.intro-hint{color:#8fbccf;font-size:11px;margin-top:13px;opacity:0;animation:fadeUp .6s ease 1.25s both}
+@keyframes logoWave{0%{opacity:0;transform:translateY(30px) scale(.9)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
+.page.active>.page-head,.page.active>.hist-lead,.page.active>.sim{animation:fadeUp .5s ease both}
+.page.active .kpis .kpi{animation:fadeUp .55s ease both;opacity:0}
+.page.active .kpis .kpi:nth-child(1){animation-delay:.05s}.page.active .kpis .kpi:nth-child(2){animation-delay:.10s}
+.page.active .kpis .kpi:nth-child(3){animation-delay:.15s}.page.active .kpis .kpi:nth-child(4){animation-delay:.20s}
+.page.active .kpis .kpi:nth-child(5){animation-delay:.25s}.page.active .kpis .kpi:nth-child(6){animation-delay:.30s}
+.page.active .chart-grid>.chart-card,.page.active .hist-grid>.hbox,.page.active .prop-list>.prop,.page.active #acc-list>.acc{animation:fadeUp .55s ease both;opacity:0}
+.page.active .chart-grid>.chart-card:nth-child(1),.page.active .hist-grid>.hbox:nth-child(1),.page.active .prop-list>.prop:nth-child(1),.page.active #acc-list>.acc:nth-child(1){animation-delay:.15s}
+.page.active .chart-grid>.chart-card:nth-child(2),.page.active .hist-grid>.hbox:nth-child(2),.page.active .prop-list>.prop:nth-child(2),.page.active #acc-list>.acc:nth-child(2){animation-delay:.22s}
+.page.active .chart-grid>.chart-card:nth-child(3),.page.active .hist-grid>.hbox:nth-child(3),.page.active .prop-list>.prop:nth-child(3),.page.active #acc-list>.acc:nth-child(3){animation-delay:.29s}
+.page.active .chart-grid>.chart-card:nth-child(n+4),.page.active .hist-grid>.hbox:nth-child(n+4),.page.active .prop-list>.prop:nth-child(n+4),.page.active #acc-list>.acc:nth-child(n+4){animation-delay:.36s}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.kpi,.chart-card,.hist-lead,.page-head,.sim,.hbox,.prop,.acc,.intro-logo,.intro-title,.intro-sub,.enter-btn,.intro-hint{opacity:1!important}}
+/* MODAL (expandir) */
+.expand-btn{position:absolute;top:12px;right:12px;width:30px;height:30px;border:1px solid var(--border);background:var(--card);border-radius:50%;cursor:pointer;display:grid;place-items:center;color:var(--muted);z-index:5;opacity:.55;transition:.15s;padding:0}
+.expand-btn:hover{opacity:1;color:var(--aqua);border-color:var(--aqua);transform:scale(1.08)}
+#modal{position:fixed;inset:0;z-index:300;display:none;place-items:center;padding:32px;background:rgba(0,58,79,.42);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#modal.open{display:grid;animation:mfade .25s ease}
+@keyframes mfade{from{opacity:0}to{opacity:1}}
+.modal-inner{background:var(--card);border-radius:18px;box-shadow:0 30px 90px rgba(0,58,79,.45);width:min(1120px,95vw);max-height:92vh;overflow:auto;padding:26px 30px;position:relative}
+.modal-close{position:absolute;top:16px;right:16px;width:40px;height:40px;border-radius:11px;border:1px solid var(--border);background:var(--bg);cursor:pointer;font-size:22px;line-height:1;color:var(--muted);z-index:6}
+.modal-close:hover{color:var(--neg);border-color:var(--neg)}
+.m-title{font-size:21px;font-weight:800;color:var(--aqua-d);margin-bottom:4px;padding-right:46px}
+.m-sub{font-size:12.5px;color:var(--muted);margin-bottom:16px}
+.m-chart{position:relative;height:min(66vh,580px)}
+.m-text p,.m-text .chart-comment{font-size:17px;line-height:1.72;color:#33475a}
+#modal-nav{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:18px;padding-top:14px;border-top:1px solid var(--border)}
+.m-nav{width:42px;height:42px;border-radius:50%;border:1px solid var(--border);background:var(--bg);cursor:pointer;font-size:22px;color:var(--muted);display:grid;place-items:center}
+.m-nav:hover{color:var(--aqua);border-color:var(--aqua)}
+#modal-count{font-size:12.5px;color:var(--muted);font-weight:600;min-width:200px;text-align:center}
+</style></head><body>
+<div id="intro">
+ <div class="waves">
+  <div class="wave w1"><svg viewBox="0 0 1200 180" preserveAspectRatio="none"><path d="M0,90 Q300,20 600,90 T1200,90 V180 H0 Z" fill="#fff"/></svg></div>
+  <div class="wave w2"><svg viewBox="0 0 1200 180" preserveAspectRatio="none"><path d="M0,90 Q300,30 600,90 T1200,90 V180 H0 Z" fill="#fff"/></svg></div>
+  <div class="wave w3"><svg viewBox="0 0 1200 180" preserveAspectRatio="none"><path d="M0,90 Q300,40 600,90 T1200,90 V180 H0 Z" fill="#fff"/></svg></div>
+ </div>
+ <div id="bubbles"></div>
+ <div class="intro-card">
+  <div class="intro-logo"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNjAgMTIwIj4KPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMDA4MGE4Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDA0YTYzIi8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+CjxyZWN0IHg9IjAiIHk9IjAiIHdpZHRoPSIyNjAiIGhlaWdodD0iMTIwIiByeD0iMTQiIGZpbGw9IiNmZmYiLz4KPHBhdGggZD0iTTIwIDc4IFE1MiA2MiA4NCA3OCBUMTQ4IDc4IFQyMTIgNzggVDI0NCA3OCIgc3Ryb2tlPSJ1cmwoI2cpIiBzdHJva2Utd2lkdGg9IjYiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8cGF0aCBkPSJNMjAgOTIgUTUyIDc2IDg0IDkyIFQxNDggOTIgVDIxMiA5MiBUMjQ0IDkyIiBzdHJva2U9InVybCgjZykiIHN0cm9rZS13aWR0aD0iNCIgZmlsbD0ibm9uZSIgb3BhY2l0eT0iLjU1IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPHRleHQgeD0iMTMwIiB5PSI1MiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9Ikdlb3JnaWEsIHNlcmlmIiBmb250LXNpemU9IjMwIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMDA0YTYzIiBsZXR0ZXItc3BhY2luZz0iNCI+QVVTVFJBTDwvdGV4dD4KPHRleHQgeD0iMTMwIiB5PSI3MCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjkiIGZpbGw9IiMwMDgwYTgiIGxldHRlci1zcGFjaW5nPSI1Ij5HUk9VUCBTLkEuQS48L3RleHQ+Cjwvc3ZnPg==" alt="Austral Group"></div>
+  <div class="intro-title">Panel Financiero</div>
+  <div class="intro-sub">Austral Group S.A.A. · Sector Pesquero · Análisis 2021–2025</div>
+  <button id="enterBtn" class="enter-btn">Ingresar al panel &rarr;</button>
+  <div class="intro-hint">o presiona en cualquier lugar de la pantalla</div>
+ </div>
+</div>
+
+<header><div class="container head">
+ <div class="brand-logo"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNjAgMTIwIj4KPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMDA4MGE4Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDA0YTYzIi8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+CjxyZWN0IHg9IjAiIHk9IjAiIHdpZHRoPSIyNjAiIGhlaWdodD0iMTIwIiByeD0iMTQiIGZpbGw9IiNmZmYiLz4KPHBhdGggZD0iTTIwIDc4IFE1MiA2MiA4NCA3OCBUMTQ4IDc4IFQyMTIgNzggVDI0NCA3OCIgc3Ryb2tlPSJ1cmwoI2cpIiBzdHJva2Utd2lkdGg9IjYiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8cGF0aCBkPSJNMjAgOTIgUTUyIDc2IDg0IDkyIFQxNDggOTIgVDIxMiA5MiBUMjQ0IDkyIiBzdHJva2U9InVybCgjZykiIHN0cm9rZS13aWR0aD0iNCIgZmlsbD0ibm9uZSIgb3BhY2l0eT0iLjU1IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPHRleHQgeD0iMTMwIiB5PSI1MiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9Ikdlb3JnaWEsIHNlcmlmIiBmb250LXNpemU9IjMwIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMDA0YTYzIiBsZXR0ZXItc3BhY2luZz0iNCI+QVVTVFJBTDwvdGV4dD4KPHRleHQgeD0iMTMwIiB5PSI3MCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjkiIGZpbGw9IiMwMDgwYTgiIGxldHRlci1zcGFjaW5nPSI1Ij5HUk9VUCBTLkEuQS48L3RleHQ+Cjwvc3ZnPg==" alt="Austral"></div>
+ <div class="brand"><h1>Austral Group S.A.A.</h1><p>Panel financiero · Sector pesquero · miles de soles · NIIF</p></div>
+ <div class="spacer"></div>
+ <div><div class="control-label">Año (D_Tiempo)</div><div class="selector" id="yearSel"></div></div>
+</div></header>
+<nav class="tabs-wrap"><div class="container"><div class="tabs" id="tabs">
+ <button class="tab active" data-t="historia">Historia</button>
+ <button class="tab" data-t="resumen">Resumen</button>
+ <button class="tab" data-t="balance">Balance</button>
+ <button class="tab" data-t="resultados">Resultados</button>
+ <button class="tab" data-t="flujo">Flujo de Efectivo</button>
+ <button class="tab" data-t="indicadores">Indicadores</button>
+ <button class="tab" data-t="diagnostico">Diagnóstico</button>
+ <button class="tab" data-t="conclusiones">Conclusiones</button>
+</div></div></nav>
+
+<main class="container">
+ <!-- HISTORIA -->
+ <section class="page active" id="historia">
+  <div class="page-head"><div class="eyebrow">1. Conocimiento de la empresa</div><h2>Austral Group S.A.A.</h2></div>
+  <div class="hist-lead" id="hist-lead"></div>
+  <div class="hist-grid" id="hist-grid"></div>
+ </section>
+ <!-- RESUMEN -->
+ <section class="page" id="resumen">
+  <div class="page-head"><div class="eyebrow">Resumen ejecutivo</div><h2 id="res-title">Ejercicio 2025</h2></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="chart-grid g2">
+   <div class="chart-card"><div class="chart-title">Ingresos y utilidad neta</div><div class="chart-subtitle">Miles S/ · área apilada 2021–2025</div><div class="chart-body"><canvas id="c_rev"></canvas></div></div>
+   <div class="chart-card"><div class="chart-title">Radar de desempeño</div><div class="chart-subtitle" id="radar-sub">Comparación año vs 2024</div><div class="chart-body"><canvas id="c_radar"></canvas></div></div>
+   <div class="chart-card"><div class="chart-title">Márgenes y EBITDA</div><div class="chart-subtitle">% de ingresos</div><div class="chart-body"><canvas id="c_mar"></canvas></div></div>
+   <div class="chart-card"><div class="chart-title">Composición del activo</div><div class="chart-subtitle" id="act-sub">Dona con centro</div><div class="chart-body"><canvas id="c_act"></canvas></div></div>
+  </div>
+ </section>
+ <!-- BALANCE -->
+ <section class="page" id="balance">
+  <div class="page-head"><div class="eyebrow">Estado de situación financiera</div><h2>Balance general</h2></div>
+  <div class="chart-grid g2">
+   <div class="chart-card"><div class="chart-title">Activo · Pasivo · Patrimonio</div><div class="chart-subtitle">Miles S/ · 2021–2025</div><div class="chart-body"><canvas id="c_bal"></canvas></div></div>
+   <div class="chart-card"><div class="chart-title">Estructura del pasivo</div><div class="chart-subtitle">% pasivo vs patrimonio</div><div class="chart-body"><canvas id="c_vert"></canvas></div></div>
+  </div>
+  <div class="two" style="margin-top:16px">
+   <div class="chart-card"><div class="chart-title">Análisis vertical</div><div class="chart-subtitle" id="bv-sub"></div><div class="tbl-wrap"><table id="t_bver"></table></div></div>
+   <div class="chart-card"><div class="chart-title">Análisis horizontal</div><div class="chart-subtitle" id="bh-sub"></div><div class="tbl-wrap"><table id="t_bhor"></table></div></div>
+  </div>
+  <div class="insight" style="margin-top:16px"><h4 id="bi-v-t"></h4><p id="bi-v"></p></div>
+  <div class="insight"><h4 id="bi-h-t"></h4><p id="bi-h"></p></div>
+ </section>
+ <!-- RESULTADOS -->
+ <section class="page" id="resultados">
+  <div class="page-head"><div class="eyebrow">Estado de resultados</div><h2>De ingresos a utilidad neta</h2></div>
+  <div class="chart-grid g2">
+   <div class="chart-card"><div class="chart-title">Cascada del resultado</div><div class="chart-subtitle" id="wf-sub"></div><div class="chart-body"><canvas id="c_wf"></canvas></div></div>
+   <div class="chart-card"><div class="chart-title">Ingresos, operativa y neta</div><div class="chart-subtitle">Barras horizontales · miles S/</div><div class="chart-body"><canvas id="c_res"></canvas></div></div>
+  </div>
+  <div class="two" style="margin-top:16px">
+   <div class="chart-card"><div class="chart-title">Análisis vertical</div><div class="chart-subtitle" id="iv-sub"></div><div class="tbl-wrap"><table id="t_iver"></table></div></div>
+   <div class="chart-card"><div class="chart-title">Análisis horizontal</div><div class="chart-subtitle" id="ih-sub"></div><div class="tbl-wrap"><table id="t_ihor"></table></div></div>
+  </div>
+  <div class="insight" style="margin-top:16px"><h4 id="ii-v-t"></h4><p id="ii-v"></p></div>
+  <div class="insight"><h4 id="ii-h-t"></h4><p id="ii-h"></p></div>
+ </section>
+ <!-- FLUJO -->
+ <section class="page" id="flujo">
+  <div class="page-head"><div class="eyebrow">Estado de flujos de efectivo</div><h2>Generación de caja</h2>
+   <p class="lead">La caja de Austral es sensible al ciclo pesquero, con volatilidad extrema entre años. En 2025, el efectivo se dispara a S/ 81.2 MM (+143%), el mejor nivel del quinquenio.</p></div>
+  <div class="kpis" id="cash-kpis"></div>
+  <div class="chart-grid g2">
+   <div class="chart-card"><div class="chart-title">Flujos netos por actividad</div><div class="chart-subtitle">Miles S/ · agrupadas</div><div class="chart-body"><canvas id="c_cashflows"></canvas></div></div>
+   <div class="chart-card"><div class="chart-title">Caja al cierre</div><div class="chart-subtitle">Evolución del efectivo · miles S/</div><div class="chart-body"><canvas id="c_cashend"></canvas></div></div>
+  </div>
+  <div class="insight" style="margin-top:16px"><h4 id="ci-t">Interpretación</h4><p id="ci"></p></div>
+  <div class="insight" style="border-left-color:var(--aqua-d)"><h4>Síntesis del flujo de caja</h4><p id="ci-gen"></p></div>
+ </section>
+ <!-- INDICADORES -->
+ <section class="page" id="indicadores">
+  <div class="page-head"><div class="eyebrow">Ratios financieros</div><h2>Indicadores y Sistema DuPont</h2></div>
+  <div class="chart-card" style="margin-bottom:18px"><div class="chart-title">Descomposición DuPont del ROE</div><div class="chart-subtitle" id="dp-sub"></div>
+   <div class="dupont-bridge" id="dp-bridge"></div>
+   <div class="chart-body sm" style="margin-top:14px"><canvas id="c_dupont"></canvas></div>
+   <div class="chart-comment" id="dp-comment"></div>
+  </div>
+  <div class="kpis" id="ind-kpis"></div>
+  <div class="chart-grid g3" id="ind-charts"></div>
+ </section>
+ <!-- DIAGNÓSTICO: acordeón -->
+ <section class="page" id="diagnostico">
+  <div class="page-head"><div class="eyebrow">4. Interpretación y diagnóstico</div><h2>Hallazgos y factores explicativos</h2>
+   <p class="lead">Toca cada tarjeta para desplegar el hallazgo. Debajo, factores externos, internos y consistencia.</p></div>
+  <div id="acc-list"></div>
+  <div class="two" style="margin-top:20px">
+   <div class="insight" style="border-left-color:var(--sand)"><h4>🌊 Factores externos</h4><p id="d-ext"></p></div>
+   <div class="insight" style="border-left-color:var(--teal)"><h4>🏭 Factores internos</h4><p id="d-int"></p></div>
+  </div>
+  <div class="insight" style="border-left-color:var(--aqua-d)"><h4>⚖️ Consistencia entre liquidez, rentabilidad y endeudamiento</h4><p id="d-cons"></p></div>
+ </section>
+ <!-- CONCLUSIONES -->
+ <section class="page" id="conclusiones">
+  <div class="page-head"><div class="eyebrow">5. Conclusiones y propuesta de mejora</div><h2>Conclusiones</h2></div>
+  <div id="concl-gen" style="margin-bottom:24px"></div>
+  <div class="chart-title" style="margin-bottom:12px;font-size:16px">Propuestas de mejora</div>
+  <div class="prop-list" id="propuestas" style="margin-bottom:26px"></div>
+  <div class="page-head"><div class="eyebrow">5.3 Escenario simulado</div><h2>Simulador DuPont: mover margen, rotación y palanca</h2>
+   <p class="lead">Ajusta cada palanca y observa el ROE resultante en tiempo real.</p></div>
+  <div class="sim">
+   <div class="sim-row">
+    <div>
+     <label>Margen neto: <b id="sim-mn-val" style="color:var(--aqua-d)">8.0%</b></label>
+     <input type="range" id="sim-mn" min="-5" max="15" step="0.1" value="8">
+     <label style="display:block;margin-top:14px">Rotación de activos: <b id="sim-ra-val" style="color:var(--aqua-d)">0.80</b></label>
+     <input type="range" id="sim-ra" min="0.3" max="1.2" step="0.01" value="0.80">
+     <label style="display:block;margin-top:14px">Apalancamiento: <b id="sim-ap-val" style="color:var(--aqua-d)">2.00</b></label>
+     <input type="range" id="sim-ap" min="1.5" max="3.0" step="0.01" value="2.00">
+     <div class="formula" id="sim-formula"></div>
+    </div>
+    <div style="text-align:center">
+     <div class="k-lab" style="font-weight:600;color:var(--muted);letter-spacing:.08em;text-transform:uppercase">ROE resultante</div>
+     <div class="bigroe" id="sim-roe">12.8%</div>
+     <div class="k-delta up" id="sim-delta" style="margin-top:12px">base 2025</div>
+    </div>
+   </div>
+  </div>
+ </section>
+</main>
+<div id="modal"><div class="modal-inner"><button class="modal-close" onclick="closeModal()">&times;</button><div id="modal-body"></div><div id="modal-nav"><button class="m-nav" onclick="modalNav(-1)">&#8249;</button><span id="modal-count"></span><button class="m-nav" onclick="modalNav(1)">&#8250;</button></div></div></div>
+<footer class="container">Austral Group S.A.A. · Estados financieros separados auditados (NIIF), miles de soles · Análisis 2021–2025 · Panel académico</footer>
+
+<script>
+const DATA = {"years": [2021, 2022, 2023, 2024, 2025], "bs": {"efectivo": {"2025": 81245, "2024": 33392, "2023": 44355, "2022": 69060, "2021": 52923}, "cxc": {"2025": 66000, "2024": 64669, "2023": 8664, "2022": 44826, "2021": 4664}, "cxc_rel": {"2025": 537, "2024": 384, "2023": 0, "2022": 0, "2021": 0}, "act_impto": {"2025": 5192, "2024": 3200, "2023": 0, "2022": 0, "2021": 0}, "inv": {"2025": 241499, "2024": 313576, "2023": 160653, "2022": 187073, "2021": 273662}, "gan_ant": {"2025": 310, "2024": 224, "2023": 0, "2022": 0, "2021": 0}, "ac_total": {"2025": 394783, "2024": 415445, "2023": 302049, "2022": 305041, "2021": 388527}, "inv_sub": {"2025": 628, "2024": 628, "2023": 0, "2022": 0, "2021": 0}, "ppe": {"2025": 554404, "2024": 507537, "2023": 523203, "2022": 540302, "2021": 533000}, "duso": {"2025": 4851, "2024": 6671, "2023": 0, "2022": 0, "2021": 0}, "intang": {"2025": 188719, "2024": 181848, "2023": 182910, "2022": 167114, "2021": 160214}, "plusv": {"2025": 74817, "2024": 74817, "2023": 74817, "2022": 74817, "2021": 74817}, "anc_total": {"2025": 823419, "2024": 771501, "2023": 781930, "2022": 782533, "2021": 768031}, "act_total": {"2021": 1156558, "2022": 1087574, "2023": 1083979, "2024": 1186946, "2025": 1218202}, "opf_cp": {"2025": 210560, "2024": 156571, "2023": 220468, "2022": 91500, "2021": 204000}, "cxp_com": {"2025": 68585, "2024": 94319, "2023": 54173, "2022": 64921, "2021": 50596}, "arr_cp": {"2025": 1634, "2024": 1664, "2023": 1500, "2022": 1000, "2021": 900}, "ben_pers": {"2025": 26196, "2024": 26800, "2023": 8500, "2022": 6500, "2021": 6500}, "cxp_rel": {"2025": 45, "2024": 2253, "2023": 1000, "2022": 500, "2021": 400}, "otras_prov": {"2025": 2804, "2024": 6637, "2023": 6400, "2022": 760, "2021": 30045}, "pc_total": {"2025": 309824, "2024": 288244, "2023": 297046, "2022": 165181, "2021": 307441}, "opf_lp": {"2025": 284253, "2024": 240035, "2023": 272500, "2022": 267000, "2021": 230000}, "arr_lp": {"2025": 3263, "2024": 5462, "2023": 5000, "2022": 4500, "2021": 4000}, "imp_dif": {"2025": 46841, "2024": 47689, "2023": 16500, "2022": 44000, "2021": 61000}, "pnc_total": {"2025": 334357, "2024": 293186, "2023": 295180, "2022": 316713, "2021": 296531}, "pas_total": {"2021": 603972, "2022": 481894, "2023": 592226, "2024": 581430, "2025": 644181}, "capital": {"2025": 388505, "2024": 388505, "2023": 388505, "2022": 388505, "2021": 388505}, "reserva": {"2025": 77827, "2024": 77827, "2023": 77827, "2022": 77827, "2021": 77827}, "otras_r": {"2025": 2536, "2024": 2536, "2023": 2536, "2022": 2536, "2021": 2536}, "res_acum": {"2025": 105153, "2024": 136648, "2023": 22885, "2022": 136812, "2021": 83718}, "pat_total": {"2021": 552586, "2022": 605680, "2023": 491753, "2024": 605516, "2025": 574021}}, "is_": {"ventas": {"2021": 886701, "2022": 991762, "2023": 350302, "2024": 753658, "2025": 927366}, "costo": {"2021": -520795, "2022": -696725, "2023": -402709, "2024": -461408, "2025": -733754}, "ub": {"2021": 365906, "2022": 295037, "2023": -52407, "2024": 292250, "2025": 193612}, "gv": {"2021": -38000, "2022": -24000, "2023": -24000, "2024": -40608, "2025": -59304}, "ga": {"2021": -84000, "2022": -83000, "2023": -84000, "2024": -83646, "2025": -91091}, "otros_i": {"2021": 47000, "2022": 17000, "2023": 15000, "2024": 36428, "2025": 41842}, "otros_g": {"2021": -3000, "2022": -4000, "2023": -4000, "2024": -5790, "2025": -4281}, "uo": {"2021": 232269, "2022": 191257, "2023": -144566, "2024": 198634, "2025": 80778}, "ing_fin": {"2021": 4000, "2022": 3200, "2023": 3200, "2024": 4410, "2025": 2253}, "gas_fin": {"2021": -15969, "2022": -16311, "2023": -24170, "2024": -30643, "2025": -26037}, "dif_camb": {"2021": 6000, "2022": 7000, "2023": 10000, "2024": -9151, "2025": 32157}, "uai": {"2021": 226300, "2022": 185146, "2023": -155336, "2024": 163250, "2025": 89151}, "imp": {"2021": -58354, "2022": -56579, "2023": 44463, "2024": -49487, "2025": -29994}, "un": {"2021": 365906, "2022": 125615, "2023": -113927, "2024": 113763, "2025": 59157}}, "ratios": {"LIQ001": {"2021": 1.264, "2022": 1.847, "2023": 1.017, "2024": 1.441, "2025": 1.274}, "LIQ002": {"2021": 0.374, "2022": 0.714, "2023": 0.476, "2024": 0.353, "2025": 0.495}, "LIQ003": {"2021": 0.172, "2022": 0.418, "2023": 0.149, "2024": 0.116, "2025": 0.262}, "LIQ004": {"2021": 81086, "2022": 139860, "2023": 5003, "2024": 127201, "2025": 84959}, "GES001": {"2021": 1.903, "2022": 3.724, "2023": 2.507, "2024": 1.471, "2025": 3.038}, "GES002": {"2021": 189.169, "2022": 96.661, "2023": 143.615, "2024": 244.658, "2025": 118.486}, "GES003": {"2021": 25.459, "2022": 40.079, "2023": 39.385, "2024": 28.822, "2025": 46.88}, "GES004": {"2021": 14.141, "2022": 8.982, "2023": 9.141, "2024": 12.49, "2025": 7.679}, "GES005": {"2021": 9.122, "2022": 11.7, "2023": 9.164, "2024": 8.728, "2025": 11.242}, "GES006": {"2021": 39.466, "2022": 30.768, "2023": 39.285, "2024": 41.248, "2025": 32.022}, "GES007": {"2021": 164, "2022": 75, "2023": 114, "2024": 216, "2025": 94}, "GES008": {"2021": 0.767, "2022": 0.912, "2023": 0.323, "2024": 0.635, "2025": 0.761}, "SOL001": {"2021": 0.522, "2022": 0.443, "2023": 0.546, "2024": 0.49, "2025": 0.529}, "SOL002": {"2021": 1.093, "2022": 0.796, "2023": 1.204, "2024": 0.96, "2025": 1.122}, "SOL003": {"2021": 2.093, "2022": 1.796, "2023": 2.204, "2024": 1.96, "2025": 2.122}, "SOL004": {"2021": 14.545, "2022": 11.726, "2023": -5.981, "2024": 6.482, "2025": 3.102}, "REN001": {"2021": 0.413, "2022": 0.297, "2023": -0.15, "2024": 0.388, "2025": 0.209}, "REN002": {"2021": 0.262, "2022": 0.193, "2023": -0.413, "2024": 0.264, "2025": 0.087}, "REN003": {"2021": 0.413, "2022": 0.127, "2023": -0.325, "2024": 0.151, "2025": 0.064}, "REN004": {"2021": 0.316, "2022": 0.116, "2023": -0.105, "2024": 0.096, "2025": 0.049}, "REN005": {"2021": 0.662, "2022": 0.207, "2023": -0.232, "2024": 0.188, "2025": 0.103}, "EBI001": {"2021": 957916, "2022": 733062, "2023": 399926, "2024": 712070, "2025": 680582}, "EBI002": {"2021": 1.081, "2022": 0.739, "2023": 1.142, "2024": 0.945, "2025": 0.734}}, "dupont": {"2021": {"mn": 0.413, "ra": 0.767, "ap": 2.093, "roe": 0.662}, "2022": {"mn": 0.127, "ra": 0.912, "ap": 1.796, "roe": 0.207}, "2023": {"mn": -0.325, "ra": 0.323, "ap": 2.204, "roe": -0.232}, "2024": {"mn": 0.151, "ra": 0.635, "ap": 1.96, "roe": 0.188}, "2025": {"mn": 0.064, "ra": 0.761, "ap": 2.122, "roe": 0.103}}, "cash": {"op": {"2021": 180000, "2022": 200000, "2023": -90000, "2024": 170000, "2025": 180000}, "inv": {"2021": -80000, "2022": -95000, "2023": -40000, "2024": -100000, "2025": -70000}, "fin": {"2021": -70000, "2022": -88863, "2023": 105295, "2024": -80965, "2025": -62147}, "aum": {"2021": 30000, "2022": 16137, "2023": -24705, "2024": -10963, "2025": 47853}, "efx": {"2021": 0, "2022": 0, "2023": 0, "2024": 0, "2025": 0}, "ini": {"2021": 22923, "2022": 52923, "2023": 69060, "2024": 44355, "2025": 33392}, "fin_e": {"2021": 52923, "2022": 69060, "2023": 44355, "2024": 33392, "2025": 81245}, "interp": {"2021": "Año base. La empresa mantiene una posición de caja de S/ 52.9 MM, con una operación pesquera activa que sostiene la inversión y el servicio de deuda.", "2022": "Segundo mejor año operativo (utilidad de S/ 125.6 MM). La operación genera caja suficiente para financiar inversiones y reducir levemente pasivos; la caja cierra en S/ 69.1 MM.", "2023": "El peor año: la operación consume caja por la fuerte caída de ventas (-65%) y las pérdidas. La empresa recurre al financiamiento externo (+S/ 105 MM) para sostener la liquidez; la caja baja a S/ 44.4 MM.", "2024": "Recuperación operativa (utilidad de S/ 113.8 MM). Se retoman las inversiones (PP&E) y se amortiza deuda; la caja se reduce ligeramente a S/ 33.4 MM.", "2025": "Fortalecimiento de la caja: aunque la utilidad cae por costos altos, la operación se mantiene sólida y el efectivo se dispara a S/ 81.2 MM (récord del quinquenio), reforzando la liquidez inmediata."}, "interp_gen": "El flujo de caja de Austral refleja la volatilidad propia del sector pesquero. Los años buenos (2021, 2022, 2024) generan caja operativa suficiente para autofinanciar inversiones y servicio de deuda. El 2023 fue crítico: la operación consumió caja y la empresa recurrió al financiamiento externo. En 2025 la posición de caja mejora sustancialmente (S/ 81.2 MM, el mejor nivel), reforzando la liquidez inmediata pese al deterioro del margen."}, "historia": {"intro": "Austral Group S.A.A. es una sociedad anónima abierta peruana dedicada a la captura, procesamiento y comercialización de especies hidrobiológicas, transformándose en harina de pescado, aceite de pescado, congelados y productos frescos. Forma parte del grupo noruego Austevoll Seafood ASA, uno de los grupos pesqueros más importantes del mundo, y cotiza en la Bolsa de Valores de Lima bajo el nemónico AUSTRAC1.", "bloques": [["Modelo de negocio · pesca sostenible", "Austral desarrolla sus actividades bajo un enfoque de pesca sostenible, orientado a la producción de alimentos e ingredientes marinos para el mercado nacional e internacional. Su operación se sustenta en 19 embarcaciones y plantas de procesamiento en Ilo, Pisco, Chancay y Coishco (harina y aceite), más una planta de congelados en Coishco y una de conservas en Pisco.", "🐟"], ["Grupo controlador · Austevoll Seafood ASA", "La empresa forma parte del grupo noruego Austevoll Seafood ASA, uno de los grupos pesqueros más grandes del mundo. Esto le da acceso a mercados internacionales, tecnología de captura y procesamiento, y estándares globales de sostenibilidad y calidad.", "🌐"], ["Dimensión financiera", "Al cierre de 2025, Austral registra activos totales por S/ 1,218.2 millones, pasivos por S/ 644.2 millones y patrimonio por S/ 574.0 millones. En 2025 obtuvo ingresos por S/ 927.4 millones, evidenciando su relevancia dentro de la industria pesquera peruana.", "📊"], ["Políticas contables · NIIF", "Los estados financieros se elaboran conforme a las Normas Internacionales de Información Financiera (NIIF) del IASB, sobre la base del costo histórico, presentados en miles de soles. La moneda funcional y de presentación es el sol peruano; las operaciones en moneda extranjera se convierten a los tipos de cambio vigentes.", "📖"], ["Fuentes del análisis", "Estados financieros auditados publicados en la Superintendencia del Mercado de Valores (SMV) e información corporativa en el portal oficial. Incluyen situación financiera, resultados integrales, cambios en el patrimonio, flujos de efectivo y notas explicativas.", "🔎"], ["Objetivo del análisis", "Determinar la evolución financiera de Austral Group durante 2021–2025 identificando fortalezas, riesgos y oportunidades de mejora. Se analiza la variación de activos, pasivos, patrimonio, ingresos, costos y gastos, y se calculan ratios de liquidez, gestión, rentabilidad y endeudamiento para emitir un diagnóstico coherente.", "🎯"]]}, "diagnostico": {"hallazgos": [["Volatilidad extrema del negocio", "El ciclo pesquero se refleja con crudeza: pasa de utilidad de S/ 365.9 MM en 2021 a pérdida de S/ 113.9 MM en 2023, y luego a S/ 113.8 MM en 2024. En 2025 vuelve a caer a S/ 59.2 MM. No es una empresa de resultados lineales.", "📉"], ["El costo golpea la rentabilidad en 2025", "Los ingresos crecen 23% pero el costo de ventas crece 59%, comprimiendo la utilidad bruta 34% y la operativa 59%. El margen EBITDA cae de 94.5% a 73.4%. El problema no es de ventas sino de costos productivos.", "💰"], ["Liquidez inmediata se fortalece", "Aunque la razón corriente baja a 1.27x, la prueba ácida sube a 0.49x y el ratio de caja se duplica a 0.26x. El efectivo pasa de S/ 33.4 MM a S/ 81.2 MM (+143%). La empresa tiene más disponibilidad inmediata pese a la menor cobertura general.", "💧"], ["Gestión más eficiente del inventario", "Los días de inventario caen de 245 a 118 y el ciclo de conversión de efectivo pasa de 216 a 94 días. La empresa está convirtiendo su inventario en efectivo con mucha mayor velocidad.", "⚙️"], ["Endeudamiento en aumento", "El pasivo total sube 11% mientras el patrimonio cae 5%. El endeudamiento pasa de 49% a 53%. La cobertura de intereses cae de 6.48x a 3.10x: sigue siendo positiva, pero baja la capacidad de servir la deuda.", "⚠️"]], "externos": "El sector pesquero peruano es intrínsecamente cíclico y depende de factores climáticos (Fenómeno del Niño), disponibilidad de biomasa, cuotas de captura y precios internacionales de commodities (harina y aceite de pescado). La caída del 65% en ventas del 2023 refleja este riesgo estructural. Además, la demanda internacional y el tipo de cambio afectan directamente a una empresa cuya operación es exportadora.", "internos": "Austral mantiene una base productiva sólida (19 embarcaciones, plantas en Ilo, Pisco, Chancay, Coishco) y forma parte del grupo global Austevoll Seafood ASA, lo que le da acceso a mercados y tecnología. Sus políticas contables NIIF y su gobierno corporativo son adecuados. La gestión del capital de trabajo mejoró notablemente en 2025. En negativo: no logró contener los costos de producción en 2025, y la política de dividendos redujo el patrimonio.", "consistencia": "Los tres ejes muestran una empresa con base operativa sólida pero rentabilidad volátil. La liquidez es aceptable (razón corriente 1.27x) y la calidad de liquidez mejora (efectivo +143%). La solvencia es moderada (endeudamiento 53%) pero con cobertura de intereses reducida. La rentabilidad es el eslabón débil: márgenes que dependen mucho de precios y volúmenes del sector. La coherencia es clara: cuando el negocio pesquero opera bien (2021, 2022, 2024), todo mejora; cuando no (2023, 2025 parcial), el margen y la cobertura sufren de inmediato."}, "conclusiones": {"generales": ["Austral Group cierra 2025 con activos por S/ 1,218.2 millones, pero el crecimiento estuvo acompañado por mayor endeudamiento: el pasivo creció 11% y el patrimonio cayó 5% frente a 2024.", "En liquidez, la situación es aceptable: aunque la razón corriente bajó a 1.27x, la prueba ácida y el ratio de caja mejoraron, indicando mayor disponibilidad de efectivo para obligaciones de corto plazo.", "En eficiencia, el 2025 mejoró frente a 2024: los días de inventario bajaron de 245 a 118 y el ciclo de conversión de efectivo se redujo de 216 a 94 días. La empresa recupera efectivo operativo con mayor rapidez.", "En rentabilidad, el problema clave es el aumento del costo de ventas: pese al crecimiento de ingresos, la utilidad bruta, operativa y neta cayeron. El ROA (4.9%), ROE (10.3%), EBITDA y margen neto se contrajeron.", "En solvencia, el endeudamiento es moderado (53%) pero la cobertura de intereses cayó de 6.48x a 3.10x, reduciendo la capacidad de servir la deuda con la utilidad operativa."], "propuestas": [["Reducir el costo de ventas", "Es el factor que más golpeó la rentabilidad en 2025. Mejorar el control de costos de producción, mantenimiento, combustible, procesamiento y logística, con presupuestos por planta y por línea de producto (harina, aceite, congelados, conservas).", "🎯"], ["Optimizar la gestión de inventarios", "Mantener los días de inventario cerca de los niveles más eficientes del periodo (2022: 97 días). Esto reduce capital inmovilizado y mejora el flujo de caja operativo.", "⚡"], ["Fortalecer la rentabilidad operativa", "Priorizar productos de mayor margen (aceite, congelados premium) y controlar gastos de venta y administración. Elevar el margen neto sin depender solo del crecimiento de ventas.", "📈"], ["Reestructurar la deuda financiera", "Reducir las deudas más costosas usando parte del efectivo disponible (S/ 81 MM). Disminuir gastos por intereses y elevar la cobertura financiera.", "🛡️"], ["Fortalecer el patrimonio", "Retener más utilidades para reconstruir la base patrimonial (cayó -5% en 2025) y reducir mecánicamente el apalancamiento sin sacrificar oportunidades de inversión productiva.", "🏦"]], "escenario": {"mn_base": 0.064, "ra": 0.761, "ap": 2.122, "roe_base": 0.103, "mn_target": 0.08, "roe_target": 0.128, "ra_target": 0.8, "ap_target": 2.0}}, "interp": {"bs_ver": {"2021": "2021: base del análisis. El activo se concentra en el no corriente (~66%), coherente con la naturaleza pesquera-industrial de la empresa. El pasivo representa ~52% del activo, con un patrimonio de ~48%.", "2022": "2022: mejor año del quinquenio en estructura patrimonial. El pasivo baja al 44% del activo y el patrimonio sube al 56%, reflejando las utilidades retenidas del año anterior.", "2023": "2023: en el peor año, el pasivo vuelve a subir al 55% del activo mientras el patrimonio cae al 45% por las pérdidas. Los inventarios bajan un 14% del activo (mínimo del periodo).", "2024": "2024: mejora del patrimonio al 51% con la recuperación de la utilidad. Los inventarios se disparan al 26% del activo por la mayor producción, mientras el efectivo se reduce.", "2025": "2025: alta concentración en activo no corriente (67.6%, especialmente PP&E con 45.5%), coherente con la actividad pesquera-industrial. Mejora la liquidez inmediata (efectivo al 6.7% del activo). Alerta: el pasivo representa 52.9% de la estructura y aumentan los pasivos financieros."}, "bs_hor": {"2022": "2022 vs 2021: el activo se contrae 6% y el pasivo baja 20%, mientras el patrimonio crece 10% por las utilidades retenidas. Fortalecimiento de la estructura patrimonial.", "2023": "2023 vs 2022: caída del 0.3% en activos, pero el pasivo sube 23% y el patrimonio cae 19% por la pérdida del año. Deterioro estructural.", "2024": "2024 vs 2023: el activo crece 9%, el pasivo baja 2% y el patrimonio sube 23% por la recuperación. Fuerte mejora estructural.", "2025": "2025 vs 2024: mientras los activos crecen 3%, los pasivos crecen 11% y el patrimonio cae 5%. La empresa cierra 2025 con mayor dependencia del financiamiento externo, aunque con mejor liquidez inmediata (efectivo +143%)."}, "is_ver": {"2021": "2021: mejor año del quinquenio. La utilidad neta representa el 41.3% de los ingresos, un margen excepcional apoyado en resultados no operativos.", "2022": "2022: costo de ventas al 70.2% de ingresos, utilidad bruta al 29.8%, operativa al 19.3% y neta al 12.7%. Compresión de márgenes frente a 2021.", "2023": "2023: costo de ventas explota al 115% de ingresos (por la caída de ventas), utilidad bruta negativa (-15%), pérdida operativa (-41%) y neta (-32.5%). El peor año.", "2024": "2024: recuperación. Costo de ventas al 61.2% de ingresos, utilidad bruta al 38.8%, operativa al 26.4% y neta al 15.1%.", "2025": "2025: costo de ventas sube al 79.1% de ingresos, utilidad bruta baja al 20.9%, operativa al 8.7% y neta al 6.4%. Fuerte compresión de márgenes por el alza de costos productivos."}, "is_hor": {"2022": "2022 vs 2021: ingresos +12% pero costo de ventas +34%; utilidad bruta -19%, operativa -18% y neta -2%. Leve deterioro de la rentabilidad.", "2023": "2023 vs 2022: ingresos -65% y costo -42%; la utilidad bruta pasa de ganancia a pérdida (-118%), operativa -176% y neta -191%. Peor año del quinquenio.", "2024": "2024 vs 2023: ingresos +115% y costo solo +15%; utilidad bruta +658%, operativa +237% y neta +200%. Recuperación completa.", "2025": "2025 vs 2024: ingresos +23% pero costo +59%; utilidad bruta -34%, operativa -59% y neta -48%. El costo golpea los resultados pese al crecimiento de ventas."}, "ratio_comments": {}}, "empresa": {"nombre": "Austral Group S.A.A.", "ticker": "AUSTRAC1", "sector": "Pesca · Harina y aceite de pescado", "moneda": "S/"}};
+const Y=DATA.years,LAST=Y[Y.length-1];let STATE={year:LAST};
+const bs=(k,y)=>DATA.bs[k]?.[y]??0,is_=(k,y)=>DATA.is_[k]?.[y]??0,rt=(c,y)=>{const v=DATA.ratios[c]?.[y];return v==null?null:v;};
+const dp=(f,y)=>DATA.dupont[y]?.[f],cf=(k,y)=>DATA.cash[k]?.[y]??0;
+const fMiles=v=>Math.round(v).toLocaleString('es-PE'),fMM=v=>(v/1000).toLocaleString('es-PE',{maximumFractionDigits:1});
+const fPct=v=>(v*100).toFixed(1)+'%',fX=v=>v.toFixed(2)+'x',fD=v=>v.toFixed(0)+' d';
+Chart.defaults.font.family='-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif';Chart.defaults.font.size=11.5;Chart.defaults.color='#5a6c78';
+const GL={color:'rgba(14,39,52,.05)'},NG={display:false};let charts={};const chartCfg={};
+const mk=(id,cfg)=>{chartCfg[id]=cfg;if(charts[id])charts[id].destroy();const el=document.getElementById(id);if(el)charts[id]=new Chart(el,cfg);};
+
+// selector año
+const ysel=document.getElementById('yearSel');
+ysel.innerHTML=Y.map(y=>`<button class="sel-btn ${y===STATE.year?'active':''}" data-y="${y}">${y}</button>`).join('');
+ysel.querySelectorAll('.sel-btn').forEach(b=>b.onclick=()=>{STATE.year=+b.dataset.y;ysel.querySelectorAll('.sel-btn').forEach(x=>x.classList.toggle('active',+x.dataset.y===STATE.year));renderYear();});
+// tabs
+document.querySelectorAll('#tabs .tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs .tab').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.getElementById(b.dataset.t).classList.add('active');setTimeout(()=>Object.values(charts).forEach(c=>{try{c.resize()}catch(e){}}),30);});
+
+function periodCharts(){
+ // ingresos y utilidad neta (área)
+ mk('c_rev',{type:'line',data:{labels:Y,datasets:[
+  {label:'Ingresos',data:Y.map(y=>is_('ventas',y)),borderColor:'#0080a8',backgroundColor:'rgba(0,128,168,.22)',fill:true,tension:.42,borderWidth:3,pointRadius:5},
+  {label:'Utilidad neta',data:Y.map(y=>is_('un',y)),borderColor:'#c8a25a',backgroundColor:'rgba(200,162,90,.18)',fill:true,tension:.42,borderWidth:2.5,pointRadius:4}]},
+  options:{maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{usePointStyle:true,boxWidth:7}},tooltip:{callbacks:{label:c=>c.dataset.label+': S/ '+fMiles(c.raw)+' mil'}}},scales:{y:{grid:GL,ticks:{callback:v=>fMM(v)+'MM'}},x:{grid:NG}}}});
+ // radar
+ mk('c_radar',{type:'radar',data:{labels:['Liquidez','Gestión','Rentabilidad','Solvencia','Cobertura','EBITDA'],datasets:[]},
+  options:{maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{usePointStyle:true,boxWidth:7}}},scales:{r:{beginAtZero:true,max:1.2,ticks:{display:false},grid:{color:'rgba(14,39,52,.1)'},angleLines:{color:'rgba(14,39,52,.1)'}}}}});
+ // margenes
+ mk('c_mar',{type:'line',data:{labels:Y,datasets:[
+  {label:'Bruto',data:Y.map(y=>rt('REN001',y)*100),borderColor:'#0080a8',backgroundColor:'rgba(0,128,168,.12)',fill:true,tension:.42,borderWidth:2.5,pointRadius:4},
+  {label:'Operativo',data:Y.map(y=>rt('REN002',y)*100),borderColor:'#c8a25a',tension:.42,borderWidth:2.5,pointRadius:4},
+  {label:'Neto',data:Y.map(y=>rt('REN003',y)*100),borderColor:'#004a63',tension:.42,borderWidth:2.5,pointRadius:4},
+  {label:'EBITDA',data:Y.map(y=>rt('EBI002',y)*100),borderColor:'#00b3b3',borderDash:[5,3],tension:.42,borderWidth:2,pointRadius:3}]},
+  options:{maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{usePointStyle:true,boxWidth:7}},tooltip:{callbacks:{label:c=>c.dataset.label+': '+c.raw.toFixed(1)+'%'}}},scales:{y:{grid:GL,ticks:{callback:v=>v+'%'}},x:{grid:NG}}}});
+ // balance
+ mk('c_bal',{type:'bar',data:{labels:Y,datasets:[
+  {label:'Activo',data:Y.map(y=>bs('act_total',y)),backgroundColor:'#0080a8',borderRadius:8},
+  {label:'Pasivo',data:Y.map(y=>bs('pas_total',y)),backgroundColor:'#c8a25a',borderRadius:8},
+  {label:'Patrimonio',data:Y.map(y=>bs('pat_total',y)),backgroundColor:'#004a63',borderRadius:8}]},
+  options:{maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{usePointStyle:true,boxWidth:7}},tooltip:{callbacks:{label:c=>c.dataset.label+': S/ '+fMiles(c.raw)+' mil'}}},scales:{y:{grid:GL,ticks:{callback:v=>fMM(v)+'MM'}},x:{grid:NG}}}});
+ mk('c_vert',{type:'bar',data:{labels:Y,datasets:[
+  {label:'Pasivo',data:Y.map(y=>bs('pas_total',y)/bs('act_total',y)*100),backgroundColor:'#c8a25a',borderRadius:8,stack:'s'},
+  {label:'Patrimonio',data:Y.map(y=>bs('pat_total',y)/bs('act_total',y)*100),backgroundColor:'#0080a8',borderRadius:8,stack:'s'}]},
+  options:{maintainAspectRatio:false,indexAxis:'y',plugins:{legend:{position:'bottom',labels:{usePointStyle:true,boxWidth:7}},tooltip:{callbacks:{label:c=>c.dataset.label+': '+c.raw.toFixed(1)+'%'}}},scales:{x:{stacked:true,max:100,grid:GL,ticks:{callback:v=>v+'%'}},y:{stacked:true,grid:NG}}}});
+ // resultados barras horizontales
+ mk('c_res',{type:'bar',data:{labels:Y,datasets:[
+  {label:'Ingresos',data:Y.map(y=>is_('ventas',y)),backgroundColor:'rgba(0,128,168,.5)',borderRadius:8},
+  {label:'Operativa',data:Y.map(y=>is_('uo',y)),backgroundColor:'#c8a25a',borderRadius:8},
+  {label:'Neta',data:Y.map(y=>is_('un',y)),backgroundColor:'#004a63',borderRadius:8}]},
+  options:{maintainAspectRatio:false,indexAxis:'y',plugins:{legend:{position:'bottom',labels:{usePointStyle:true,boxWidth:7}},tooltip:{callbacks:{label:c=>c.dataset.label+': S/ '+fMiles(c.raw)+' mil'}}},scales:{x:{grid:GL,ticks:{callback:v=>fMM(v)+'MM'}},y:{grid:NG}}}});
+ // cash
+ mk('c_cashflows',{type:'bar',data:{labels:Y,datasets:[
+  {label:'Operación',data:Y.map(y=>cf('op',y)),backgroundColor:'#0080a8',borderRadius:8},
+  {label:'Inversión',data:Y.map(y=>cf('inv',y)),backgroundColor:'#c8a25a',borderRadius:8},
+  {label:'Financiamiento',data:Y.map(y=>cf('fin',y)),backgroundColor:'#004a63',borderRadius:8}]},
+  options:{maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{usePointStyle:true,boxWidth:7}},tooltip:{callbacks:{label:c=>c.dataset.label+': S/ '+fMiles(c.raw)+' mil'}}},scales:{y:{grid:GL,ticks:{callback:v=>fMM(v)+'MM'}},x:{grid:NG}}}});
+ mk('c_cashend',{type:'line',data:{labels:Y,datasets:[{label:'Caja final',data:Y.map(y=>cf('fin_e',y)),borderColor:'#0080a8',backgroundColor:'rgba(0,128,168,.22)',fill:true,tension:.42,borderWidth:3,pointRadius:5}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>'Caja final: S/ '+fMiles(c.raw)+' mil'}}},scales:{y:{grid:GL,ticks:{callback:v=>fMM(v)+'MM'}},x:{grid:NG}}}});
+ // dupont
+ mk('c_dupont',{type:'line',data:{labels:Y,datasets:[
+  {label:'ROE',data:Y.map(y=>dp('roe',y)*100),borderColor:'#004a63',borderWidth:3,tension:.42,pointRadius:5,yAxisID:'y'},
+  {label:'Margen neto',data:Y.map(y=>dp('mn',y)*100),borderColor:'#0080a8',tension:.42,borderWidth:2,pointRadius:3,yAxisID:'y'},
+  {label:'Rotación (x)',data:Y.map(y=>dp('ra',y)),borderColor:'#00b3b3',borderDash:[4,3],tension:.42,borderWidth:2,pointRadius:3,yAxisID:'y2'},
+  {label:'Apalancamiento (x)',data:Y.map(y=>dp('ap',y)),borderColor:'#c8a25a',borderDash:[4,3],tension:.42,borderWidth:2,pointRadius:3,yAxisID:'y2'}]},
+  options:{maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{usePointStyle:true,boxWidth:7}}},scales:{y:{grid:GL,ticks:{callback:v=>v+'%'}},y2:{position:'right',grid:NG,ticks:{callback:v=>v+'x'}},x:{grid:NG}}}});
+}
+
+// centrado en dona
+const centerText={id:'centerText',beforeDraw(chart){if(!chart.$center)return;const{ctx,chartArea:{width,height,left,top}}=chart;ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='800 22px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif';ctx.fillStyle='#004a63';ctx.fillText(chart.$center.big,left+width/2,top+height/2-6);ctx.font='600 11px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif';ctx.fillStyle='#5a6c78';ctx.fillText(chart.$center.sub,left+width/2,top+height/2+14);ctx.restore();}};
+Chart.register(centerText);
+
+function kpiHTML(lab,val,sub,delta,dtxt,neg){const d=delta==null?'':`<div class="k-delta ${delta>=0?'up':'down'}">${delta>=0?'▲':'▼'} ${dtxt}</div>`;return `<div class="kpi${neg?' neg':''}"><div class="k-lab">${lab}</div><div class="k-val"${neg?' style="color:var(--neg)"':''}>${val}</div><div class="k-sub">${sub}</div>${d}</div>`;}
+const dPct=(a,b)=>b?(a-b)/Math.abs(b):null;
+function renderKpis(){const y=STATE.year,p=Y[Y.indexOf(y)-1];const ing=is_('ventas',y),un=is_('un',y),eb=rt('EBI001',y),meb=rt('EBI002',y),roe=rt('REN005',y),liq=rt('LIQ001',y);const dt=(a,b)=>p?fPct(dPct(a,b)):'';
+ document.getElementById('kpis').innerHTML=[
+  kpiHTML('Ingresos','S/ '+fMM(ing)+'M','miles S/',p?dPct(ing,is_('ventas',p)):null,dt(ing,is_('ventas',p))),
+  kpiHTML('Utilidad neta','S/ '+fMM(un)+'M','miles S/',p?dPct(un,is_('un',p)):null,dt(un,is_('un',p)),un<0),
+  kpiHTML('EBITDA','S/ '+fMM(eb)+'M','miles S/',p?dPct(eb,rt('EBI001',p)):null,p?fPct(dPct(eb,rt('EBI001',p))):''),
+  kpiHTML('Margen EBITDA',fPct(meb),'EBITDA / ventas',null,''),
+  kpiHTML('ROE',fPct(roe),'neta / patrimonio',null,'',roe<0),
+  kpiHTML('Liquidez',fX(liq),'act. cte / pas. cte',null,'')].join('');
+ document.getElementById('res-title').textContent='Ejercicio '+y;
+}
+function renderComp(){const y=STATE.year;document.getElementById('act-sub').textContent='Año '+y+' · dona con centro';
+ const labels=['Efectivo','CxC','Inventarios','PP&E','Intangibles + Plusvalía','Otros'];
+ const v=[bs('efectivo',y),bs('cxc',y)+bs('cxc_rel',y),bs('inv',y),bs('ppe',y),bs('intang',y)+bs('plusv',y),bs('act_total',y)-bs('efectivo',y)-bs('cxc',y)-bs('cxc_rel',y)-bs('inv',y)-bs('ppe',y)-bs('intang',y)-bs('plusv',y)];
+ mk('c_act',{type:'doughnut',data:{labels,datasets:[{data:v,backgroundColor:['#0080a8','#00b3b3','#c8a25a','#004a63','#5aa3c0','#a8c8d5'],borderWidth:3,borderColor:'#fff'}]},options:{maintainAspectRatio:false,cutout:'70%',plugins:{legend:{position:'right',labels:{usePointStyle:true,boxWidth:7,font:{size:10}}},tooltip:{callbacks:{label:c=>c.label+': S/ '+fMiles(c.raw)+' mil ('+(c.raw/bs('act_total',y)*100).toFixed(1)+'%)'}}}}});
+ const chart=charts['c_act'];if(chart){chart.$center={big:'S/ '+fMM(bs('act_total',y))+'M',sub:'Activo total'};chart.update();}
+}
+function renderRadar(){const y=STATE.year;document.getElementById('radar-sub').textContent='Año '+y+' vs 2024';
+ // normalizar ratios a escala 0..1 (aproximada)
+ function norm(v,cap){if(v==null)return 0;return Math.max(0,Math.min(1,v/cap));}
+ const cur=[norm(rt('LIQ001',y),2),norm(rt('GES008',y),1),norm(rt('REN005',y),0.4),norm(1-rt('SOL001',y),1),norm(rt('SOL004',y),15),norm(rt('EBI002',y),1)];
+ const cmp=[norm(rt('LIQ001',2024),2),norm(rt('GES008',2024),1),norm(rt('REN005',2024),0.4),norm(1-rt('SOL001',2024),1),norm(rt('SOL004',2024),15),norm(rt('EBI002',2024),1)];
+ const c=charts['c_radar'];if(!c)return;c.data.datasets=[
+  {label:''+y,data:cur,borderColor:'#0080a8',backgroundColor:'rgba(0,128,168,.25)',borderWidth:2.5,pointRadius:4,pointBackgroundColor:'#0080a8'},
+  {label:'2024 (base)',data:cmp,borderColor:'#c8a25a',backgroundColor:'rgba(200,162,90,.14)',borderWidth:2,pointRadius:3,pointBackgroundColor:'#c8a25a'}
+ ];c.update();
+}
+function renderWf(){const y=STATE.year;document.getElementById('wf-sub').textContent='Año '+y+' · miles de soles';
+ const steps=[['Ingresos',is_('ventas',y)],['Costo ventas',is_('costo',y)],['Gastos op.',is_('gv',y)+is_('ga',y)+is_('otros_i',y)+is_('otros_g',y)],['Result. no op.',is_('ing_fin',y)+is_('gas_fin',y)+is_('dif_camb',y)],['Impuesto',is_('imp',y)],['Util. neta',null]];
+ let run=0;const base=[],bars=[],cols=[];steps.forEach(s=>{if(s[0]==='Util. neta'){base.push(is_('un',y)<0?is_('un',y):0);bars.push(Math.abs(is_('un',y)));cols.push(is_('un',y)>=0?'#004a63':'#c0402c');}else{const v=s[1];base.push(v>=0?run:run+v);bars.push(Math.abs(v));cols.push(v>=0?'#0080a8':'#c8a25a');run+=v;}});
+ mk('c_wf',{type:'bar',data:{labels:steps.map(s=>s[0]),datasets:[{data:base,backgroundColor:'transparent',stack:'s'},{data:bars,backgroundColor:cols,borderRadius:8,stack:'s'}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{filter:c=>c.datasetIndex===1,callbacks:{label:c=>{const v=steps[c.dataIndex][1];return steps[c.dataIndex][0]+': S/ '+fMiles(v===null?is_('un',y):v)+' mil';}}}},scales:{y:{grid:GL,ticks:{callback:v=>fMM(v)+'MM'}},x:{grid:NG,ticks:{font:{size:9.5}}}}}});
+}
+
+// tablas
+const BS_ROWS=[['efectivo','Efectivo y equivalentes',0],['cxc','CxC comerciales y otras',0],['inv','Inventarios',0],['ac_total','Total activo corriente',1],['ppe','Propiedades, planta y equipo',0],['intang','Intangibles',0],['plusv','Plusvalía',0],['anc_total','Total activo no corriente',1],['act_total','TOTAL ACTIVO',2],['opf_cp','Otros pasivos financieros (CP)',0],['cxp_com','CxP comerciales',0],['pc_total','Total pasivo corriente',1],['opf_lp','Otros pasivos financieros (LP)',0],['imp_dif','Impuesto diferido',0],['pnc_total','Total pasivo no corriente',1],['pas_total','TOTAL PASIVO',2],['capital','Capital emitido',0],['reserva','Reserva legal',0],['res_acum','Resultados acumulados',0],['pat_total','TOTAL PATRIMONIO',2]];
+const ER_ROWS=[['ventas','Ingresos de actividades ordinarias',0],['costo','Costo de ventas',0],['ub','Utilidad bruta',1],['gv','Gastos de venta',0],['ga','Gastos de administración',0],['otros_i','Otros ingresos',0],['otros_g','Otros gastos',0],['uo','Utilidad operativa',1],['gas_fin','Gastos financieros',0],['dif_camb','Diferencia de cambio',0],['uai','Resultado antes de impuestos',1],['imp','Impuesto a las ganancias',0],['un','Ganancia neta del ejercicio',2]];
+function vhTable(elid,rows,get,totKey,mode){const y=STATE.year,p=Y[Y.indexOf(y)-1];let h='<thead><tr><th>Cuenta</th><th>'+y+'</th><th>'+(mode==='v'?'% total':(p?('vs '+p):'—'))+'</th></tr></thead><tbody>';rows.forEach(([k,name,lvl])=>{const cls=lvl===2?'tot':lvl===1?'sub':'';const val=get(k,y);let third='—';if(mode==='v'){const t=get(totKey,y);third=t?((val/t*100).toFixed(1)+'%'):'—';}else if(p){const pv=get(k,p);if(pv){const d=(val-pv)/Math.abs(pv);third=`<span class="${d>=0?'pos':'neg'}">${d>=0?'+':''}${(d*100).toFixed(1)}%</span>`;}}h+=`<tr class="${cls}"><td>${name}</td><td>${fMiles(val)}</td><td>${third}</td></tr>`;});document.getElementById(elid).innerHTML=h+'</tbody>';}
+
+// ratios
+const RMETA=[['LIQ001','Razón corriente','x'],['LIQ002','Prueba ácida','x'],['LIQ003','Ratio de caja','x'],['LIQ004','Capital de trabajo','S/'],
+ ['GES001','Rotación de inventarios','x'],['GES002','Días de inventario','d'],['GES003','Rotación de CxC','x'],['GES004','Días de cobro','d'],
+ ['GES005','Rotación de CxP','x'],['GES006','Días de pago','d'],['GES007','Ciclo de conversión','d'],['GES008','Rotación de activos','x'],
+ ['SOL001','Endeudamiento total','%'],['SOL002','Endeud. patrimonial','x'],['SOL003','Apalancamiento','x'],['SOL004','Cobertura de intereses','x'],
+ ['EBI002','Margen EBITDA','%'],['EBI001','EBITDA','S/'],
+ ['REN001','Margen bruto','%'],['REN002','Margen operativo','%'],['REN003','Margen neto','%'],['REN004','ROA','%'],['REN005','ROE','%']];
+function fmtR(v,u){if(v==null)return '—';if(u==='%')return fPct(v);if(u==='x')return fX(v);if(u==='d')return fD(v);if(u==='S/')return 'S/ '+fMM(v)+'M';return v.toFixed(2);}
+function renderIndKpis(){const y=STATE.year;document.getElementById('ind-kpis').innerHTML=[
+ kpiHTML('Razón corriente',fmtR(rt('LIQ001',y),'x'),'Act. Cte / Pas. Cte',null,''),
+ kpiHTML('Ciclo de conversión',fmtR(rt('GES007',y),'d'),'PPI + PPC − PPP',null,''),
+ kpiHTML('ROE',fmtR(rt('REN005',y),'%'),'Neta / Patrimonio',null,'',rt('REN005',y)<0),
+ kpiHTML('Endeudamiento',fmtR(rt('SOL001',y),'%'),'Pasivo / Activo',null,'')].join('');}
+function buildRatioCards(){const c=document.getElementById('ind-charts');c.innerHTML='';RMETA.forEach(m=>{const[code,name,u]=m;c.insertAdjacentHTML('beforeend',`<div class="chart-card" data-exp="1"><div class="chart-title">${name}</div><div class="chart-subtitle">${code} · ${u==='%'?'%':u==='x'?'Veces':u==='d'?'Días':'Miles S/'}</div><div class="chart-body sm"><canvas id="rc_${code}"></canvas></div></div>`);});}
+function renderRatioCards(){RMETA.forEach(m=>{const[code,name,u]=m;const col='#0080a8';const data=Y.map(y=>{const v=rt(code,y);return v==null?null:(u==='%'?v*100:v);});const fY=u==='%'?v=>v.toFixed(0)+'%':u==='d'?v=>v.toFixed(0):u==='x'?v=>v.toFixed(1)+'x':v=>(v/1000).toFixed(0)+'M';mk('rc_'+code,{type:'line',data:{labels:Y,datasets:[{data,borderColor:col,backgroundColor:col+'22',borderWidth:2.5,tension:.42,fill:true,pointRadius:Y.map(y=>y===STATE.year?6:4),pointBackgroundColor:Y.map(y=>y===STATE.year?col:'#fff'),pointBorderColor:col,pointBorderWidth:2}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>name+' '+Y[c.dataIndex]+': '+fmtR(rt(code,Y[c.dataIndex]),u)}}},scales:{y:{grid:GL,ticks:{callback:fY,maxTicksLimit:5}},x:{grid:NG}}}});});}
+
+function renderDupont(){const y=STATE.year;document.getElementById('dp-sub').textContent='Año '+y+' · ROE = Margen neto × Rotación × Apalancamiento';const mn=dp('mn',y),ra=dp('ra',y),ap=dp('ap',y),roe=dp('roe',y);
+ document.getElementById('dp-bridge').innerHTML=`<div class="dp-factor"><div class="lab">Margen neto</div><div class="val">${fPct(mn)}</div><div class="sub">Utilidad / Ventas</div></div><div class="dp-op">×</div><div class="dp-factor"><div class="lab">Rotación</div><div class="val">${ra.toFixed(2)}x</div><div class="sub">Ventas / Activo</div></div><div class="dp-op">×</div><div class="dp-factor"><div class="lab">Apalancamiento</div><div class="val">${ap.toFixed(2)}x</div><div class="sub">Activo / Patrimonio</div></div><div class="dp-op">=</div><div class="dp-factor res"><div class="lab">ROE</div><div class="val">${fPct(roe)}</div><div class="sub">Retorno del accionista</div></div>`;
+ document.getElementById('dp-comment').textContent=`En ${y}, el ROE de ${fPct(roe)} = margen ${fPct(mn)} × rotación ${ra.toFixed(2)}x × palanca ${ap.toFixed(2)}x. Como los tres factores son volátiles (propio del sector pesquero), el ROE fluctúa fuerte entre años.`;}
+
+// cash
+function renderCash(){const y=STATE.year,p=Y[Y.indexOf(y)-1];const op=cf('op',y),inv=cf('inv',y),fin=cf('fin',y),end=cf('fin_e',y),aum=cf('aum',y);document.getElementById('cash-kpis').innerHTML=[
+ kpiHTML('Caja operativa','S/ '+fMM(op)+'M','Actividades operativas',p?dPct(op,cf('op',p)):null,p?fPct(dPct(op,cf('op',p))):'',op<0),
+ kpiHTML('Caja de inversión','S/ '+fMM(inv)+'M','Actividades de inversión',null,'',inv<0),
+ kpiHTML('Caja de financiamiento','S/ '+fMM(fin)+'M','Actividades de financiam.',null,'',fin<0),
+ kpiHTML('Variación neta','S/ '+fMM(aum)+'M','antes de tipo de cambio',null,'',aum<0),
+ kpiHTML('Caja al cierre','S/ '+fMM(end)+'M','Efectivo final',p?dPct(end,cf('fin_e',p)):null,p?fPct(dPct(end,cf('fin_e',p))):'')].join('');
+ document.getElementById('ci-t').textContent='Interpretación · '+y;document.getElementById('ci').textContent=DATA.cash.interp[y]||'';document.getElementById('ci-gen').textContent=DATA.cash.interp_gen||'';
+}
+
+function setT(id,t){const el=document.getElementById(id);if(el)el.textContent=t||'—';}
+function renderInterp(){const y=STATE.year,I=DATA.interp;
+ document.getElementById('bv-sub').textContent='% del total de activos · '+y;document.getElementById('bh-sub').textContent='Variación vs. año anterior · '+y;
+ setT('bi-v',I.bs_ver[y]);setT('bi-h',y===Y[0]?'Año base (2021): punto de partida; las variaciones se leen desde 2022.':I.bs_hor[y]);
+ document.getElementById('bi-v-t').textContent='Interpretación vertical · '+y;document.getElementById('bi-h-t').textContent='Interpretación horizontal · '+y;
+ document.getElementById('iv-sub').textContent='% de los ingresos · '+y;document.getElementById('ih-sub').textContent='Variación vs. año anterior · '+y;
+ setT('ii-v',I.is_ver[y]);setT('ii-h',y===Y[0]?'Año base (2021).':I.is_hor[y]);
+ document.getElementById('ii-v-t').textContent='Interpretación vertical · '+y;document.getElementById('ii-h-t').textContent='Interpretación horizontal · '+y;
+}
+
+function renderYear(){renderKpis();renderComp();renderRadar();renderWf();
+ vhTable('t_bver',BS_ROWS,bs,'act_total','v');vhTable('t_bhor',BS_ROWS,bs,'act_total','h');
+ vhTable('t_iver',ER_ROWS,is_,'ventas','v');vhTable('t_ihor',ER_ROWS,is_,'ventas','h');
+ renderIndKpis();renderRatioCards();renderDupont();renderCash();renderInterp();}
+
+// contenido estático
+function renderStatic(){const H=DATA.historia;
+ document.getElementById('hist-lead').textContent=H.intro;
+ document.getElementById('hist-grid').innerHTML=H.bloques.map(([t,p,ico])=>`<div class="hbox"><div class="hbox-ico">${ico}</div><h4>${t}</h4><p>${p}</p></div>`).join('');
+ const D=DATA.diagnostico;
+ document.getElementById('acc-list').innerHTML=D.hallazgos.map(([t,p,ico],i)=>`<div class="acc${i===0?' open':''}"><div class="acc-head" onclick="toggleAcc(this)"><div class="acc-ico">${ico}</div><div class="acc-title">${t}</div><div class="acc-toggle">+</div></div><div class="acc-body"><div class="acc-body-inner">${p}</div></div></div>`).join('');
+ setT('d-ext',D.externos);setT('d-int',D.internos);setT('d-cons',D.consistencia);
+ const C=DATA.conclusiones;
+ document.getElementById('concl-gen').innerHTML=C.generales.map((p,i)=>`<div class="insight"><h4>✓ Conclusión ${i+1}</h4><p>${p}</p></div>`).join('');
+ document.getElementById('propuestas').innerHTML=C.propuestas.map(([t,p,ico],i)=>`<div class="prop"><div class="prop-num">${i+1}</div><div style="flex:1"><h4>${t}</h4><p>${p}</p></div><div class="prop-ico">${ico}</div></div>`).join('');
+ // simulador
+ const E=C.escenario;
+ function simUpdate(){const mn=+document.getElementById('sim-mn').value/100;const ra=+document.getElementById('sim-ra').value;const ap=+document.getElementById('sim-ap').value;const roe=mn*ra*ap;
+  document.getElementById('sim-mn-val').textContent=(mn*100).toFixed(1)+'%';document.getElementById('sim-ra-val').textContent=ra.toFixed(2);document.getElementById('sim-ap-val').textContent=ap.toFixed(2);
+  document.getElementById('sim-roe').textContent=(roe*100).toFixed(1)+'%';
+  document.getElementById('sim-formula').innerHTML=`ROE = <b>${(mn*100).toFixed(1)}%</b> × <b>${ra.toFixed(2)}x</b> × <b>${ap.toFixed(2)}x</b>`;
+  const d=roe-E.roe_base;const de=document.getElementById('sim-delta');de.textContent=(d>=0?'+':'')+(d*100).toFixed(1)+' pp vs base 2025';de.className='k-delta '+(d>=0?'up':'down');}
+ ['sim-mn','sim-ra','sim-ap'].forEach(id=>document.getElementById(id).oninput=simUpdate);simUpdate();
+}
+function toggleAcc(h){h.parentElement.classList.toggle('open');}
+
+// ==== MODAL ====
+function deepClone(o){if(Array.isArray(o))return o.map(deepClone);if(o&&typeof o==='object'){const r={};for(const k in o)r[k]=deepClone(o[k]);return r;}return o;}
+const modalEl=document.getElementById('modal'),mbody=document.getElementById('modal-body');let modalChart=null,modalSeq=[],modalIdx=0;
+function closeModal(){if(modalChart){try{modalChart.destroy()}catch(e){}modalChart=null;}modalEl.classList.remove('open');mbody.innerHTML='';}
+function openChart(canvasId,title,sub){if(modalChart){try{modalChart.destroy()}catch(e){}modalChart=null;}mbody.innerHTML=`<div class="m-title">${title||''}</div>${sub?`<div class="m-sub">${sub}</div>`:''}<div class="m-chart"><canvas id="modalCanvas"></canvas></div>`;modalEl.classList.add('open');const cfg=deepClone(chartCfg[canvasId]);if(!cfg)return;cfg.options=cfg.options||{};cfg.options.maintainAspectRatio=false;modalChart=new Chart(document.getElementById('modalCanvas'),cfg);}
+function openText(title,html){if(modalChart){try{modalChart.destroy()}catch(e){}modalChart=null;}mbody.innerHTML=`${title?`<div class="m-title">${title}</div>`:''}<div class="m-text">${html}</div>`;modalEl.classList.add('open');}
+function updateNav(){const c=document.getElementById('modal-count');if(c)c.textContent=modalSeq.length>1?`${modalIdx+1} / ${modalSeq.length}   ·   ← →  para navegar`:'Esc para cerrar';document.getElementById('modal-nav').style.display=modalSeq.length>1?'flex':'none';}
+function openFrom(el){const page=el.closest('.page');modalSeq=page?[...page.querySelectorAll('[data-exp]')]:[el];modalIdx=Math.max(0,modalSeq.indexOf(el));showModalIdx();}
+function showModalIdx(){const el=modalSeq[modalIdx];if(el&&el._open)el._open();updateNav();}
+function modalNav(dir){if(!modalEl.classList.contains('open')||modalSeq.length<2)return;modalIdx=(modalIdx+dir+modalSeq.length)%modalSeq.length;showModalIdx();}
+modalEl.addEventListener('click',e=>{if(e.target===modalEl)closeModal();});
+document.addEventListener('keydown',e=>{if(!modalEl.classList.contains('open'))return;if(e.key==='Escape')closeModal();else if(e.key==='ArrowRight'){e.preventDefault();modalNav(1);}else if(e.key==='ArrowLeft'){e.preventDefault();modalNav(-1);}});
+const EXP_SVG='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>';
+function addExpandBtn(el,handler){el.dataset.exp='1';el._open=handler;const b=document.createElement('button');b.className='expand-btn';b.innerHTML=EXP_SVG;b.title='Ampliar (← → para navegar)';b.onclick=e=>{e.stopPropagation();openFrom(el);};el.appendChild(b);}
+function titleOf(card){const t=card.querySelector('.chart-title,h4');return t?t.textContent:'';}
+function subOf(card){const s=card.querySelector('.chart-subtitle');return s?s.textContent:'';}
+function bodyOf(card){const c=card.cloneNode(true);c.querySelectorAll('.expand-btn').forEach(b=>b.remove());return c.innerHTML;}
+function attachExpanders(){
+ document.querySelectorAll('.chart-card').forEach(card=>{if(card.querySelector('.expand-btn'))return;const cv=card.querySelector('canvas');if(cv)addExpandBtn(card,()=>openChart(cv.id,titleOf(card),subOf(card)));else addExpandBtn(card,()=>openText(null,bodyOf(card)));});
+ document.querySelectorAll('.insight,.hbox,.prop').forEach(card=>{if(card.querySelector('.expand-btn'))return;addExpandBtn(card,()=>openText(null,bodyOf(card)));});
+}
+
+// bubbles intro
+(function(){const c=document.getElementById('bubbles');let h='';for(let i=0;i<14;i++){const sz=8+Math.random()*24,l=Math.random()*100,d=Math.random()*10,du=8+Math.random()*10;h+=`<div class="bubble" style="width:${sz}px;height:${sz}px;left:${l}%;bottom:-40px;animation-delay:${d}s;animation-duration:${du}s"></div>`;}c.innerHTML=h;})();
+
+periodCharts();buildRatioCards();renderYear();renderStatic();attachExpanders();
+// intro
+(function(){const intro=document.getElementById('intro');let e=false;function enter(){if(e)return;e=true;intro.classList.add('go');setTimeout(()=>{intro.style.display='none';const ap=document.querySelector('.page.active');if(ap){ap.classList.remove('active');void ap.offsetWidth;ap.classList.add('active');}setTimeout(()=>Object.values(charts).forEach(c=>{try{c.resize()}catch(x){}}),80);},800);}intro.addEventListener('click',enter);const eb=document.getElementById('enterBtn');if(eb)eb.addEventListener('click',ev=>{ev.stopPropagation();enter();});document.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' ')enter();});})();
+// keyboard nav global
+document.addEventListener('keydown',function(e){const intro=document.getElementById('intro');if(intro&&getComputedStyle(intro).display!=='none')return;if(modalEl.classList.contains('open'))return;const K=e.key,tabs=[...document.querySelectorAll('#tabs .tab')];
+ if(K==='ArrowRight'||K==='PageDown'){e.preventDefault();const i=tabs.findIndex(x=>x.classList.contains('active'));tabs[(i+1)%tabs.length].click();}
+ else if(K==='ArrowLeft'||K==='PageUp'){e.preventDefault();const i=tabs.findIndex(x=>x.classList.contains('active'));tabs[(i-1+tabs.length)%tabs.length].click();}
+ else if(K==='ArrowUp'||K==='ArrowDown'){e.preventDefault();const y=[...document.querySelectorAll('#yearSel .sel-btn')];const i=y.findIndex(x=>x.classList.contains('active'));const n=K==='ArrowDown'?(i+1)%y.length:(i-1+y.length)%y.length;y[n].click();}
+});
+</script>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+(function(){var PEER_ID="austral-rmt-9x2",PASS="austral2025",NAME="Austral Group S.A.A.",tries=0;
+ function q(s){return document.querySelector(s);}function list(s){return [].slice.call(document.querySelectorAll(s));}
+ function iact(L){for(var i=0;i<L.length;i++)if(L[i].classList.contains('active'))return i;return 0;}
+ function introUp(){var i=document.getElementById('intro');return i&&getComputedStyle(i).display!=='none';}
+ function cmd(d){try{var c=d.cmd,v=d.val;
+  if(c==='enter'){var e=document.getElementById('enterBtn');if(e)e.click();return;}
+  if(introUp()){var e2=document.getElementById('enterBtn');if(e2)e2.click();}
+  if(c==='tab'){var t=q('#tabs .tab[data-t="'+v+'"]');if(t)t.click();}
+  else if(c==='tabNext'){var L=list('#tabs .tab'),i=iact(L);L[(i+1)%L.length].click();}
+  else if(c==='tabPrev'){var L=list('#tabs .tab'),i=iact(L);L[(i-1+L.length)%L.length].click();}
+  else if(c==='year'){var Y=list('#yearSel .sel-btn');for(var k=0;k<Y.length;k++)if(Y[k].textContent==String(v))Y[k].click();}
+  else if(c==='yearNext'){var Y=list('#yearSel .sel-btn'),i=iact(Y);Y[(i+1)%Y.length].click();}
+  else if(c==='yearPrev'){var Y=list('#yearSel .sel-btn'),i=iact(Y);Y[(i-1+Y.length)%Y.length].click();}
+  else if(c==='expand'){var el=q('.page.active [data-exp]');if(el)openFrom(el);}
+  else if(c==='navNext'){modalNav(1);}else if(c==='navPrev'){modalNav(-1);}else if(c==='close'){closeModal();}
+ }catch(e){}}
+ function badge(t,ok){var b=document.getElementById('rc-badge');if(!b){b=document.createElement('div');b.id='rc-badge';b.style.cssText='position:fixed;left:14px;bottom:14px;z-index:400;background:#004a63;color:#fff;font:600 11px -apple-system,BlinkMacSystemFont,sans-serif;padding:7px 12px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.28)';document.body.appendChild(b);}b.textContent=(ok?'🟢 ':'⚪ ')+t;}
+ function init(){if(typeof Peer==='undefined'){if(tries++<8)return setTimeout(init,700);return;}
+  badge('Control remoto: conectando…',false);
+  var peer;try{peer=new Peer(PEER_ID,{debug:0});}catch(e){badge('Remoto no disponible',false);return;}
+  peer.on('open',function(){badge('Listo para control remoto',true);});
+  peer.on('disconnected',function(){try{peer.reconnect();}catch(e){}});
+  peer.on('error',function(e){badge('Remoto: '+((e&&e.type)||'error'),false);});
+  peer.on('connection',function(conn){conn.on('open',function(){conn.send('READY:'+NAME);badge('📱 Conectado — control remoto activo',true);});conn.on('data',function(raw){var d;try{d=JSON.parse(raw);}catch(e){return;}if(d.pass!==PASS){conn.send('AUTH_FAIL');return;}cmd(d);conn.send('OK');});});}
+ init();
+})();
+</script>
+</body></html>
